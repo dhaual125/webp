@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osmium Notes UI</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        'libre': ['Libre Baskerville', 'serif'],
+                    },
+                    colors: {
+                        'paper-bg': '#FAFAFA',
+                        'sidebar-bg': '#F9F9F7', /* Osmium BG */
+                        'sidebar-border': '#EFEFEF',
+                        'text-main': '#1F2937',
+                        'text-muted': '#6B7280',
+                        'active-bg': '#E6E5E1', /* Osmium Active */
+                    },
+                    boxShadow: {
+                        'code': '0 2px 8px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- Global Utils --- */
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #E0E0E0; border-radius: 20px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #CFCFCF; }
+
+        /* --- Transitions --- */
+        .layout-transition { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .width-transition { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* --- Left Sidebar Logic --- */
+        #left-sidebar.collapsed { width: 72px; padding: 24px 12px; }
+        #left-sidebar.expanded { width: 280px; padding: 24px 16px; }
+        
+        /* Hide/Show elements based on state */
+        #left-sidebar.collapsed .osmium-full-content { display: none; opacity: 0; }
+        #left-sidebar.expanded .osmium-rail-content { display: none; opacity: 0; }
+        
+        #left-sidebar.expanded .osmium-full-content { display: flex; opacity: 1; transition: opacity 0.2s ease-in 0.1s; }
+        
+        /* --- Osmium Specific Styles (Ported to Tailwind/Custom) --- */
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+            border-radius: 6px; cursor: pointer; color: #374151; font-size: 14px; font-weight: 500;
+            transition: background-color 0.2s; text-decoration: none;
+        }
+        .nav-item:hover { background-color: #EBEAE6; color: #111827; }
+        .nav-item.active { background-color: #E6E5E1; color: #111827; }
+        
+        .section-label {
+            font-size: 11px; font-weight: 600; color: #9CA3AF;
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; padding-left: 12px;
+        }
+
+        /* --- Right Panel Styles --- */
+        .rp-content-card {
+            width: 100%; padding: 12px 16px; background: #FFFFFF;
+            border: 1px solid #F3F4F6; border-radius: 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .rp-content-card:hover { border-color: #D1D5DB; background-color: #FAFAFA; }
+        .rp-content-card.active-card { border-color: #E5E7EB; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        
+        .rp-icon-box {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            background-color: #F9FAFB; color: #4B5563;
+        }
+        .active-card .rp-icon-box { background-color: #1F2937; color: white; }
+
+        /* --- Code Highlights --- */
+        .token-blue { color: #0550AE; }
+        .token-black { color: #24292f; }
+        .token-gray { color: #6E7781; }
+        .token-num { color: #0550AE; }
+
+        /* Toggle Button SVG Class */
+        .custom-svg-btn { cursor: pointer; transition: transform 0.2s; }
+        .custom-svg-btn:active { transform: scale(0.95); }
+
+        /* Mobile Handling */
+        @media (max-width: 1023px) {
+            #left-sidebar { position: fixed; z-index: 50; height: 100%; box-shadow: 2px 0 10px rgba(0,0,0,0.1); transform: translateX(-100%); }
+            #left-sidebar.mobile-open { transform: translateX(0); width: 280px; }
+            #right-sidebar { position: fixed; z-index: 50; height: 100%; right: 0; box-shadow: -2px 0 10px rgba(0,0,0,0.1); transform: translateX(100%); }
+            #right-sidebar.mobile-open { transform: translateX(0); }
+            
+            /* On mobile, rail content is hidden, always full menu when open */
+            #left-sidebar .osmium-rail-content { display: none !important; }
+            #left-sidebar .osmium-full-content { display: flex !important; opacity: 1 !important; }
+        }
+    </style>
+</head>
+<body class="bg-paper-bg text-text-main h-screen flex overflow-hidden">
+
+    <!-- 1. LEFT SIDEBAR (Osmium Merged) -->
+    <!-- Defaults to 'collapsed' (72px) on desktop -->
+    <aside id="left-sidebar" class="collapsed bg-sidebar-bg border-r border-sidebar-border flex flex-col flex-shrink-0 width-transition lg:relative">
+        
+        <!-- A. RAIL STATE (Visible when collapsed) -->
+        <div class="osmium-rail-content flex flex-col items-center w-full h-full pt-2">
+            <!-- THE ONE TOGGLE BUTTON (Collapsed View) -->
+            <button onclick="toggleLeftSidebar()" class="custom-svg-btn w-10 h-10 rounded-lg flex items-center justify-center text-gray-800 hover:bg-gray-200 mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#000000" viewBox="0 0 256 256">
+                    <path d="M86.75,44.3,33.48,128l53.27,83.7a8,8,0,0,1-2.46,11.05A7.91,7.91,0,0,1,80,224a8,8,0,0,1-6.76-3.71l-56-88a8,8,0,0,1,0-8.59l56-88a8,8,0,1,1,13.5,8.59Zm152,79.41-56-88a8,8,0,1,0-13.5,8.59L222.52,128l-53.27,83.7a8,8,0,0,0,2.46,11.05A7.91,7.91,0,0,0,176,224a8,8,0,0,0,6.76-3.71l56-88A8,8,0,0,0,238.75,123.71Z"></path>
+                </svg>
+            </button>
+            
+            <!-- Mini Icons (Optional aesthetic for rail) -->
+
+        </div>
+
+        <!-- B. FULL STATE (Osmium Content) -->
+        <div class="osmium-full-content flex-col h-full w-full h-full overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8 px-1">
+                <div class="flex items-center gap-3">
+                    <img src="https://osmium.co.in/cdnLogo" alt="Logo" class="w-7 h-7 object-contain">
+                    <span class="text-[20px] font-medium text-black tracking-tight">Osmium</span>
+                </div>
+                <!-- Toggle Button Inside (Closes Sidebar) -->
+                <button onclick="toggleLeftSidebar()" class="custom-svg-btn w-8 h-8 rounded-md border border-gray-200 flex items-center justify-center bg-white text-gray-600 hover:bg-gray-50">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+            </div>
+
+            <!-- Nav List -->
+            <div class="flex-1 overflow-y-auto">
+                <div class="section-label">General</div>
+                <div class="flex flex-col gap-1 mb-6">
+                    <div class="nav-item active">
+                        <i class="fa-solid fa-table-columns w-[18px] text-center"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item">
+                        <i class="fa-solid fa-book-open w-[18px] text-center"></i>
+                        <span>Learn</span>
+                    </div>
+                    <div class="nav-item">
+                        <i class="fa-solid fa-clipboard-list w-[18px] text-center"></i>
+                        <span>Exam & Tests</span>
+                    </div>
+                    <div class="nav-item">
+                        <i class="fa-regular fa-comments w-[18px] text-center"></i>
+                        <span>AI Mentor</span>
+                    </div>
+                </div>
+
+                <div class="section-label">Other</div>
+                <div class="flex flex-col gap-1">
+                    <div class="nav-item">
+                        <i class="fa-regular fa-bell w-[18px] text-center"></i>
+                        <span>Notification</span>
+                    </div>
+                    <div class="nav-item">
+                        <i class="fa-solid fa-headset w-[18px] text-center"></i>
+                        <span>Help & Support</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile -->
+            <div class="mt-auto pt-4">
+                <div class="bg-white rounded-xl p-3 flex items-center justify-between shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden">
+                            <!-- SVG Avatar -->
+                            <svg width="100%" height="100%" viewBox="0 0 36 36" fill="none">
+                                <circle cx="18" cy="18" r="18" fill="#C7E476"/>
+                                <path d="M18 36C22.97 36 27.47 33.98 30.72 30.72L18 18L5.27 30.72C8.52 33.98 13.02 36 18 36Z" fill="#1E3A5F"/>
+                                <circle cx="18" cy="14" r="7" fill="#F4A28C"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-medium text-gray-700">Suman</span>
+                            <span class="text-[10px] font-bold text-gray-500 border border-gray-200 rounded-full px-2 py-0.5 bg-white w-max font-serif">Free Plan</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-ellipsis-vertical text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 2. MAIN CONTENT (Auto Adjusting) -->
+    <main class="flex-1 h-full overflow-y-auto bg-paper-bg relative layout-transition flex flex-col">
+        
+        <!-- Mobile Left Toggle (Visible only on small screens) -->
+        <button onclick="toggleMobileLeft()" class="lg:hidden absolute top-6 left-6 z-30 w-10 h-10 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-gray-800">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#000000" viewBox="0 0 256 256"><path d="M86.75,44.3,33.48,128l53.27,83.7a8,8,0,0,1-2.46,11.05A7.91,7.91,0,0,1,80,224a8,8,0,0,1-6.76-3.71l-56-88a8,8,0,0,1,0-8.59l56-88a8,8,0,1,1,13.5,8.59Zm152,79.41-56-88a8,8,0,1,0-13.5,8.59L222.52,128l-53.27,83.7a8,8,0,0,0,2.46,11.05A7.91,7.91,0,0,0,176,224a8,8,0,0,0,6.76-3.71l56-88A8,8,0,0,0,238.75,123.71Z"></path></svg>
+        </button>
+        
+        <!-- Mobile Right Toggle -->
+        <button onclick="toggleMobileRight()" class="lg:hidden absolute top-6 right-6 z-30 w-10 h-10 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-gray-600">
+            <i class="fa-solid fa-book-open text-sm"></i>
+        </button>
+
+        <div class="max-w-4xl mx-auto px-6 py-20 md:py-14 w-full">
+            
+            <!-- Notes Typography -->
+            <div class="mb-8 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,208H48V48H80Zm96-56H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"></path></svg>
+                <h1 class="font-libre text-2xl font-bold text-gray-900 tracking-wide">NOTES</h1>
+            </div>
+
+            <!-- Title -->
+            <h1 class="font-serif text-2xl md:text-3xl text-[#1a1a1a] mb-12 leading-tight font-medium">
+                Foundations of Java Data Structures
+            </h1>
+
+            <!-- Code Block -->
+            <div class="bg-white border border-gray-200 rounded-xl p-7 mb-12 shadow-code font-mono text-[14px] md:text-[15px] leading-loose overflow-x-auto">
+                <div class="flex flex-col gap-0.5">
+                    <div><span class="token-blue font-semibold">int</span><span class="token-black">[]</span> <span class="token-black">arr</span> <span class="token-black">=</span> <span class="token-blue font-semibold">new</span> <span class="token-blue font-semibold">int</span><span class="token-black">[</span><span class="token-num">5</span><span class="token-black">];</span></div>
+                    <div><span class="token-black">arr</span><span class="token-black">[</span><span class="token-num">0</span><span class="token-black">]</span> <span class="token-black">=</span> <span class="token-num">10</span><span class="token-black">;</span></div>
+                    <div><span class="token-black">arr</span><span class="token-black">[</span><span class="token-num">1</span><span class="token-black">]</span> <span class="token-black">=</span> <span class="token-num">20</span><span class="token-black">;</span></div>
+                    <div><span class="token-gray italic">// Constant-time access</span></div>
+                    <div><span class="token-blue font-semibold">int</span> <span class="token-black">x</span> <span class="token-black">=</span> <span class="token-black">arr</span><span class="token-black">[</span><span class="token-num">1</span><span class="token-black">];</span></div>
+                    <div><span class="token-black">System.out.println(x);</span> <span class="token-gray italic">// prints 20</span></div>
+                </div>
+            </div>
+
+            <!-- Content Text -->
+            <div class="space-y-9 text-[17px] md:text-[18px] leading-[1.85] text-[#2D2D2D] font-light tracking-wide font-sans">
+                <p>A single failing test blinks red: <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">arr[5]</code> throws an <code class="text-black font-medium">IndexOutOfBoundsException</code> in a routine that looks up scores by position.</p>
+                <p>I open the array declaration and see <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">int[] arr = new int[5]</code> and the bug is obvious; arrays reserve contiguous memory for exactly the number of slots you ask for, and that 5 means valid indices are <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">0</code> through <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">4</code>.</p>
+                <p>Because each element sits next to the next in memory, the runtime can compute the address of <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">arr[i]</code> with one multiplication and one addition, which is why reading <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">arr[2]</code> is a single constant-time step.</p>
+                <p>That contiguous layout also means you pay up-front: creating <code class="font-mono text-[13px] bg-gray-100 px-1.5 py-0.5 rounded text-black border border-gray-200">new int[n]</code> allocates a block large enough to hold n elements and you <span class="highlight-text font-medium border border-gray-200">cannot grow it without allocating a new block and copying.</span></p>
+                <p>This is the place where predictable, O(1) index access meets the tradeoff of fixed capacity and occasional expensive resizing.</p>
+            </div>
+            <div class="h-32"></div>
+        </div>
+    </main>
+
+    <!-- 3. RIGHT SIDEBAR (Dynamic Push on Desktop) -->
+    <aside id="right-sidebar" class="bg-sidebar-bg border-l border-sidebar-border flex flex-col flex-shrink-0 width-transition overflow-hidden w-[360px]">
+        <div class="p-6 md:p-8 w-[360px]"> <!-- Fixed width inner container to prevent squashing during transition -->
+            
+            <!-- Header with Close Button -->
+            <div class="flex items-center gap-4 mb-8">
+                <button onclick="toggleRightSidebar()" class="w-9 h-9 flex items-center justify-center border border-gray-200 bg-white rounded-lg hover:bg-gray-50 transition shadow-sm text-gray-600 cursor-pointer">
+                    <!-- Back/Close Arrow -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <h1 class="font-sans font-semibold text-[15px] text-gray-900 tracking-tight">Introduction to DSA</h1>
+            </div>
+
+            <!-- Content -->
+            <div class="mb-9">
+                <h2 class="font-serif italic font-medium text-xl text-gray-800 mb-2">Learn</h2>
+                <p class="text-[13px] text-gray-500 mb-5 leading-relaxed">Start mastering data structures and algorithms in Java now.</p>
+
+                <div class="flex flex-col gap-3">
+                    <!-- Overview -->
+                    <div class="rp-content-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-book-open text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-700">Overview</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">32 min</span>
+                    </div>
+                    <!-- Notes -->
+                    <div class="rp-content-card active-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-book text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-900">Notes</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">12 min</span>
+                    </div>
+                    <!-- Podcast -->
+                    <div class="rp-content-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-headphones text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-700">Podcast</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">6 min</span>
+                    </div>
+                    <!-- Question Bank -->
+                    <div class="rp-content-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-circle-question text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-700">Question bank</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">15 min</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="font-serif italic font-medium text-xl text-gray-800 mb-2">Practice</h2>
+                <p class="text-[13px] text-gray-500 mb-5 leading-relaxed">Sharpen your coding skills with practical algorithm exercises.</p>
+
+                <div class="flex flex-col gap-3">
+                    <div class="rp-content-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-lightbulb text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-700">Quiz</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">32 min</span>
+                    </div>
+                    <div class="rp-content-card">
+                        <div class="flex items-center gap-3">
+                            <div class="rp-icon-box"><i class="fa-solid fa-clone text-xs"></i></div>
+                            <span class="text-[14px] font-medium text-gray-700">Flashcard</span>
+                        </div>
+                        <span class="text-[11px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-medium">8 min</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+    
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="closeAllMobile()" class="fixed inset-0 bg-black/20 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <script>
+        // Desktop: Left Sidebar Toggle (Rail <-> Full)
+        function toggleLeftSidebar() {
+            const sidebar = document.getElementById('left-sidebar');
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                sidebar.classList.remove('collapsed');
+                sidebar.classList.add('expanded');
+            } else {
+                sidebar.classList.remove('expanded');
+                sidebar.classList.add('collapsed');
+            }
+        }
+
+        // Desktop: Right Sidebar Toggle (Open <-> Closed) - Pushes content
+        function toggleRightSidebar() {
+            const sidebar = document.getElementById('right-sidebar');
+            // On desktop, we toggle width between 0 and 360px
+            if (window.innerWidth >= 1024) {
+                if (sidebar.style.width === '0px') {
+                    sidebar.style.width = '360px';
+                } else {
+                    sidebar.style.width = '0px';
+                }
+            } else {
+                toggleMobileRight();
+            }
+        }
+
+        // Mobile Logic
+        function toggleMobileLeft() {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            sidebar.classList.toggle('mobile-open');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleMobileRight() {
+            const sidebar = document.getElementById('right-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            sidebar.classList.toggle('mobile-open');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function closeAllMobile() {
+            document.getElementById('left-sidebar').classList.remove('mobile-open');
+            document.getElementById('right-sidebar').classList.remove('mobile-open');
+            document.getElementById('mobile-backdrop').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

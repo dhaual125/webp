@@ -1,0 +1,1264 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <title>Exam Builder UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+
+    
+    .mobile-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .mobile-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    /* Comprehensive Responsive Design */
+    
+    /* Ultra-wide screens */
+    @media (min-width: 1920px) {
+      .max-w-5xl { max-width: 80rem; }
+      #sidebar { width: 18rem; }
+    }
+    
+    /* Desktop */
+    @media (min-width: 1024px) and (max-width: 1919px) {
+      .max-w-5xl { max-width: 64rem; }
+    }
+    
+    /* Desktop - Ensure sidebar is visible */
+    @media (min-width: 1024px) {
+      #sidebar {
+        transform: translateX(0) !important;
+      }
+    }
+    
+    /* Tablet & Mobile */
+    @media (max-width: 1023px) {
+      #sidebar {
+        width: min(280px, 85vw);
+        box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+      }
+      
+      #sidebar.open { transform: translateX(0); }
+      
+      main { margin-left: 0 !important; }
+      header { left: 0 !important; }
+    }
+    
+    /* Large screens */
+    @media (min-width: 1280px) {
+      #sidebar { width: 18rem; }
+      main { margin-left: 18rem; }
+      header { left: 18rem; }
+    }
+    
+    /* Tablet */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .question-card { padding: 1.5rem; }
+      .choice-option { padding: 1rem 1.25rem; }
+    }
+    
+    /* Mobile */
+    @media (max-width: 767px) {
+      .question-card { 
+        margin: 0 -0.5rem;
+        border-radius: 0 !important;
+        border-bottom: 1px solid #D9C8B1;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .question-card:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      
+      .choice-option { padding: 0.75rem 1rem; }
+      
+      #sidebar { width: min(260px, 80vw); }
+      
+      /* Navbar adjustments */
+      header .max-w-full { padding-left: 0.5rem; padding-right: 0.5rem; }
+    }
+    
+    /* Small Mobile */
+    @media (max-width: 479px) {
+      #sidebar { width: 100vw; }
+      
+      .question-card {
+        margin: 0 -0.75rem;
+        border-radius: 0;
+        border-bottom: 1px solid #D9C8B1;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .question-card:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      
+      .choice-option {
+        padding: 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 0.75rem;
+      }
+      
+      /* Ultra compact navbar */
+      header .flex.items-center.space-x-1 { gap: 0.25rem; }
+      header button { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+    }
+    
+    /* Responsive utilities */
+    .responsive-text { font-size: clamp(0.75rem, 2.5vw, 1rem); }
+    .responsive-padding { padding: clamp(0.75rem, 4vw, 2rem); }
+    .responsive-gap { gap: clamp(0.5rem, 2vw, 1rem); }
+    
+    /* Touch-friendly */
+    @media (hover: none) and (pointer: coarse) {
+      button, .choice-option { min-height: 44px; }
+      .option-item { min-height: 44px; }
+      .question-type, .points-input { min-height: 40px; }
+      #mobileMenuBtn { min-width: 44px; min-height: 44px; }
+    }
+    
+    /* Mobile-specific improvements */
+    @media (max-width: 640px) {
+      .question-card {
+        margin: 0 -0.5rem;
+        border-radius: 0;
+        border-bottom: 1px solid #D9C8B1;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .question-card:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      
+      .drag-handle {
+        display: none !important;
+      }
+      .option-item {
+        padding: 0.75rem 0;
+        min-height: 48px;
+      }
+      .remove-option {
+        opacity: 1 !important;
+        min-width: 32px;
+        min-height: 32px;
+      }
+      .question-type {
+        font-size: 0.75rem;
+        padding: 0.5rem;
+      }
+      .points-input {
+        width: 2.5rem;
+        font-size: 0.75rem;
+      }
+    }
+    
+    /* Extra small mobile */
+    @media (max-width: 480px) {
+      .question-card {
+        margin: 0 -0.75rem;
+        border-radius: 0;
+        border-bottom: 1px solid #D9C8B1;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .question-card:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+      
+      .options-container {
+        margin-left: 0 !important;
+      }
+    }
+    
+    /* Drag and drop styles */
+    .drop-zone-active {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      border-color: #3b82f6;
+    }
+    
+    .question-card {
+      transition: all 0.2s ease;
+    }
+    
+    .question-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F6F2EB] text-[#2F2A24] antialiased">
+
+  
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" onclick="closeMobileMenu()"></div>
+  
+  <div class="min-h-screen flex">
+      
+      <!-- Sidebar -->
+      <aside id="sidebar" class="w-64 lg:w-64 xl:w-72 bg-[#F8F3EB] border-r border-[#E5D9C9] flex flex-col overflow-y-auto h-screen fixed top-0 left-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Close button for mobile -->
+        <div class="lg:hidden flex justify-end p-4">
+          <button id="sidebarCloseBtn" class="p-2 text-[#6A6052] hover:bg-[#F1E6D8] rounded-lg">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+        
+        <!-- Search -->
+        <div class="px-5 pt-5">
+          <div class="relative">
+            <span class="absolute inset-y-0 left-3 flex items-center text-[#B7AA96]">
+              <i class="lucide lucide-search text-[0.875rem]" style="stroke-width:1.5"></i>
+            </span>
+            <input type="text" placeholder="Search" class="w-full rounded-full border border-[#E4D6C5] bg-white pl-9 pr-16 py-1.5 text-sm text-[#4B4236] placeholder:text-[#B7AA96] focus:outline-none focus:ring-1 focus:ring-[#D8C4AA]">
+            <span class="absolute inset-y-0 right-3 flex items-center">
+              <span class="rounded-full border border-[#E4D6C5] bg-[#FBF6EF] px-2 py-0.5 text-[0.625rem] font-medium text-[#8D8271]">
+                Ctrl + F
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="mt-6 flex-1 px-3">
+          <div class="px-2 text-[0.7rem] font-semibold tracking-tight text-[#B1A38F] mb-2">GENERAL</div>
+          <ul class="space-y-1" id="sidebarNav">
+            <li>
+              <button data-section="dashboard" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-layout-dashboard text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Dashboard</span>
+              </button>
+            </li>
+            <li>
+              <button data-section="students" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-users text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Student Management</span>
+              </button>
+            </li>
+            <li>
+              <button data-section="projects" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-briefcase text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Project Management</span>
+              </button>
+            </li>
+            <li>
+              <button data-section="research" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-file-text text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Research paper</span>
+              </button>
+            </li>
+            <li>
+              <button data-section="exams" class="w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-[#3F362A] bg-[#F2E6D5] border border-[#E2D2BD]">
+                <span class="flex items-center gap-3">
+                  <i class="lucide lucide-clipboard-list text-[0.875rem]" style="stroke-width:1.5"></i>
+                  <span>Exam &amp; Tests</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button data-section="mentor" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-sparkles text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>AI Mentor</span>
+              </button>
+            </li>
+            <li>
+              <button data-section="materials" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-book-open text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Study Materials</span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="mt-6 px-2 text-[0.7rem] font-semibold tracking-tight text-[#B1A38F] mb-2">SUPPORT</div>
+          <ul class="space-y-1">
+            <li>
+              <button class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-bell text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Notification</span>
+              </button>
+            </li>
+            <li>
+              <button class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#6A6052] hover:bg-[#F1E6D8]">
+                <i class="lucide lucide-life-buoy text-[0.875rem]" style="stroke-width:1.5"></i>
+                <span>Help &amp; Support</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- User card -->
+        <div class="px-4 pb-4">
+          <div class="flex items-center justify-between rounded-2xl border border-[#E2D2BD] bg-white px-3 py-2 shadow-sm">
+            <div class="flex items-center gap-3">
+              <div class="h-8 w-8 rounded-full bg-[#F0C98B] flex items-center justify-center text-[0.875rem] font-semibold tracking-tight text-[#5C4A34]">
+                S
+              </div>
+              <div>
+                <div class="text-xs font-semibold tracking-tight text-[#3E3429]">Suman</div>
+                <div class="inline-flex items-center rounded-full bg-[#F7EEE1] px-2 py-[0.1rem] text-[0.625rem] font-medium text-[#A28754]">
+                  Free Plan
+                </div>
+              </div>
+            </div>
+            <button class="rounded-full border border-[#E2D2BD] bg-[#FAF3E7] p-1 text-[#8D7F6B]">
+              <i class="lucide lucide-settings text-[0.9rem]" style="stroke-width:1.5"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="flex-1 flex flex-col overflow-hidden ml-0 lg:ml-64 xl:ml-72 transition-all duration-300 ease-in-out">
+        <!-- Top Navigation Bar -->
+        <header class="bg-[#FEFCF8]/80 backdrop-blur-md border-b border-[#E8DCC6]/50 shadow-sm fixed top-0 z-20 left-0 lg:left-64 xl:left-72 right-0 transition-all duration-300 ease-in-out">
+          <div class="max-w-full mx-auto px-2 sm:px-3 md:px-4 lg:px-6 xl:px-8">
+            <div class="flex items-center justify-between h-12 sm:h-14 md:h-16">
+              <!-- Mobile Menu Button -->
+              <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-md text-[#4A3F35] hover:bg-[#F9F6F0] flex-shrink-0">
+                <i class="ph ph-list text-lg"></i>
+              </button>
+
+              <!-- Left Section: Logo + Paper Info -->
+              <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4 min-w-0 flex-1">
+                <!-- Logo -->
+                <div class="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+                  <img src="https://osmium.co.in/cdnLogo" alt="Osmium" class="h-5 sm:h-6 md:h-7 lg:h-8 w-auto">
+                  <span class="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-[#2D2A24] hidden xs:block">Osmium</span>
+                </div>
+                
+                <!-- Divider -->
+                <div class="hidden md:block w-px h-4 md:h-5 lg:h-6 bg-[#D4C4A8]"></div>
+                
+                <!-- Paper Title -->
+                <div class="min-w-0 flex-1 hidden md:block">
+                  <h1 class="text-sm md:text-base lg:text-lg font-semibold text-[#2D2A24] truncate" id="paperTitle">
+                    JEE MAINS Paper 2023
+                  </h1>
+                </div>
+              </div>
+
+              <!-- Right Section: Controls -->
+              <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3">
+                <!-- Subject Selector -->
+                <div class="flex items-center space-x-1 sm:space-x-2">
+                  <span class="text-xs text-[#6B5D4F] hidden xl:block">Subject:</span>
+                  <div class="relative">
+                    <button id="subjectToggle" class="inline-flex items-center justify-between px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-medium text-[#4A3F35] bg-white border border-[#D4C4A8] rounded-md hover:bg-[#F9F6F0] focus:outline-none min-w-[50px] sm:min-w-[70px] md:min-w-[90px]">
+                      <span id="subjectLabel" class="hidden sm:inline">Physics</span>
+                      <span id="subjectLabelMobile" class="sm:hidden">Phy</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#8B7355" viewBox="0 0 256 256" class="ml-1 sm:ml-2 sm:w-3 sm:h-3">
+                        <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>
+                      </svg>
+                    </button>
+                    <div id="subjectMenu" class="hidden absolute right-0 z-20 mt-1 sm:mt-2 w-28 sm:w-36 bg-white border border-[#E8DCC6] rounded-lg shadow-lg overflow-hidden">
+                      <div class="py-1">
+                        <button data-subject="Physics" class="block w-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-[#4A3F35] hover:bg-[#F9F6F0] text-left">
+                          Physics
+                        </button>
+                        <button data-subject="Chemistry" class="block w-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-[#4A3F35] hover:bg-[#F9F6F0] text-left">
+                          Chemistry
+                        </button>
+                        <button data-subject="Mathematics" class="block w-full px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-[#4A3F35] hover:bg-[#F9F6F0] text-left">
+                          Mathematics
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex items-center space-x-1 sm:space-x-2">
+                  <button id="resetBtn" class="hidden md:inline-flex items-center px-2 md:px-3 py-1.5 md:py-2 text-xs sm:text-sm font-medium text-[#5A4F40] bg-white border border-[#D4C4A8] rounded-md hover:bg-[#F9F6F0] transition-colors">
+                    Reset
+                  </button>
+                  <button id="saveBtn" class="inline-flex items-center px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-[#C58F39] border border-transparent rounded-md hover:bg-[#B8832F] transition-colors">
+                    <span class="hidden sm:inline">Save</span>
+                    <i class="ph ph-floppy-disk sm:hidden" style="font-size: 14px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        
+        <!-- Main Content Area -->
+        <div class="flex-1 overflow-y-auto" style="margin-top: 4rem;">
+        <!-- Question Count Header -->
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-4">
+              <span class="text-xs sm:text-sm font-medium text-[#6B5D4F]">Questions: <span id="questionCount">1</span></span>
+              <span class="text-xs sm:text-sm font-medium text-[#6B5D4F]">Total Points: <span id="totalMarks">1</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 pb-4 sm:pb-6 space-y-3 sm:space-y-4" id="questionList">
+          <!-- Question 1 -->
+          <div class="question-card bg-white rounded-2xl border border-[#E0D2BD] shadow-sm hover:shadow-md transition-shadow" data-question-id="1">
+            <div class="p-4 sm:p-5 lg:p-6">
+              <!-- Question Header -->
+              <div class="flex flex-col gap-3 mb-4">
+                <div class="flex items-start gap-2 sm:gap-3">
+                  <button class="drag-handle mt-2 p-1 text-[#C1B09B] hover:text-[#A18C6B] cursor-grab hidden sm:block flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/>
+                      <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
+                      <circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/>
+                    </svg>
+                  </button>
+                  <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                    <span class="question-number text-sm font-semibold text-[#8E806D] flex-shrink-0">Q.1</span>
+                    <textarea placeholder="Untitled Question" class="flex-1 text-sm sm:text-base font-medium border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B3F31] resize-none overflow-hidden min-w-0" rows="1" style="min-height: 1.5rem;">What is the capital of France?</textarea>
+                  </div>
+                  <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                    <select class="question-type text-xs sm:text-sm border border-[#D9C8B1] rounded px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 bg-white text-[#5D4C37]">
+                      <option value="multiple-choice">MCQ</option>
+                      <option value="short-answer">Short</option>
+                      <option value="paragraph">Long</option>
+                    </select>
+                    <button class="delete-question p-1 sm:p-1.5 md:p-2 text-[#B2A28E] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded flex-shrink-0">
+                      <svg width="12" height="12" sm:width="14" sm:height="14" md:width="16" md:height="16" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Options Container -->
+              <div class="options-container ml-0 sm:ml-7 space-y-2 sm:space-y-3">
+                <div class="option-item flex items-center gap-2 sm:gap-3 group">
+                  <input type="radio" name="q1" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+                  <input type="text" placeholder="Option 1" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0" value="Paris">
+                  <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+                    <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="option-item flex items-center gap-2 sm:gap-3 group">
+                  <input type="radio" name="q1" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+                  <input type="text" placeholder="Option 2" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0" value="London">
+                  <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+                    <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="option-item flex items-center gap-2 sm:gap-3 group">
+                  <input type="radio" name="q1" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+                  <input type="text" placeholder="Option 3" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0" value="Berlin">
+                  <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+                    <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                  </button>
+                </div>
+                <button class="add-option flex items-center gap-2 text-[#A18C6B] hover:text-[#8D7F6B] p-2 text-sm">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                  </svg>
+                  Add option
+                </button>
+              </div>
+              
+              <!-- Question Footer -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4 md:mt-6 pt-3 sm:pt-4 border-t border-[#E8DCC6] gap-2 sm:gap-3">
+                <div class="flex flex-col xs:flex-row xs:items-center gap-2 sm:gap-3 md:gap-6">
+                  <label class="flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F]">
+                    <input type="checkbox" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+                    <span class="whitespace-nowrap">Required</span>
+                  </label>
+                  <div class="flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F]">
+                    <span class="whitespace-nowrap">Points:</span>
+                    <input type="number" value="1" min="0" max="100" class="points-input w-10 sm:w-12 md:w-14 lg:w-16 border border-[#D9C8B1] rounded px-1 sm:px-2 py-1 text-center text-xs sm:text-sm bg-white flex-shrink-0">
+                  </div>
+                  <div class="correct-answer-section relative">
+                    <button class="correct-toggle flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F] border border-[#D9C8B1] rounded px-2 py-1 bg-white hover:bg-[#F9F6F0]">
+                      <span>Correct:</span>
+                      <span class="correct-label">Option 1</span>
+                      <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z"/>
+                      </svg>
+                    </button>
+                    <div class="correct-menu hidden absolute top-full left-0 mt-1 bg-white border border-[#E8DCC6] rounded-lg shadow-lg z-10 min-w-[100px]">
+                      <button data-correct="Option 1" class="block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]">Option 1</button>
+                      <button data-correct="Option 2" class="block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]">Option 2</button>
+                      <button data-correct="Option 3" class="block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]">Option 3</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 justify-end">
+                  <button class="duplicate-question p-1 sm:p-1.5 md:p-2 text-[#B2A28E] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded flex-shrink-0" title="Duplicate">
+                    <svg width="12" height="12" sm:width="14" sm:height="14" md:width="16" md:height="16" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Question Button -->
+          <button id="addQuestionBtn" class="w-full border-2 border-dashed border-[#D9C8B1] rounded-xl sm:rounded-2xl py-6 sm:py-8 text-sm sm:text-base text-[#A18C6B] hover:text-[#8D7F6B] hover:border-[#C58F39] hover:bg-[#F9F2E7] transition-colors flex items-center justify-center gap-2">
+            <svg width="18" height="18" sm:width="20" sm:height="20" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            Add question
+          </button>
+        </div>
+        </div>
+      </main>
+    </div>
+
+  <script>
+
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.querySelector('.mobile-overlay');
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+      
+      // Toggle icon
+      const icon = mobileBtn?.querySelector('i');
+      if (icon) {
+        if (sidebar.classList.contains('open')) {
+          icon.className = 'ph ph-x text-lg';
+        } else {
+          icon.className = 'ph ph-list text-lg';
+        }
+      }
+    }
+    
+    function closeMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.querySelector('.mobile-overlay');
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+      
+      // Reset icon
+      const icon = mobileBtn?.querySelector('i');
+      if (icon) {
+        icon.className = 'ph ph-list text-lg';
+      }
+    }
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      const sidebar = document.getElementById('sidebar');
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      
+      if (window.innerWidth <= 1024 && 
+          !sidebar.contains(e.target) && 
+          !mobileBtn.contains(e.target) && 
+          sidebar.classList.contains('open')) {
+        closeMobileMenu();
+      }
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        closeMobileMenu();
+      }
+    });
+
+    mobileMenuBtn?.addEventListener('click', toggleMobileMenu);
+    document.querySelector('.mobile-overlay')?.addEventListener('click', toggleMobileMenu);
+    
+    // Sidebar close button
+    document.getElementById('sidebarCloseBtn')?.addEventListener('click', closeMobileMenu);
+
+    const subjectToggle = document.getElementById("subjectToggle");
+    const subjectMenu = document.getElementById("subjectMenu");
+    const subjectLabel = document.getElementById("subjectLabel");
+    const paperTitle = document.getElementById("paperTitle");
+
+    subjectToggle?.addEventListener("click", (e) => {
+      e.preventDefault();
+      subjectMenu.classList.toggle("hidden");
+    });
+
+    subjectMenu?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-subject]");
+      if (!btn) return;
+      const subject = btn.getAttribute("data-subject");
+      subjectLabel.textContent = subject;
+      const subjectLabelMobile = document.getElementById("subjectLabelMobile");
+      if (subjectLabelMobile) {
+        subjectLabelMobile.textContent = subject.substring(0, 3);
+      }
+      paperTitle.textContent = `JEE MAINS Paper 2023`;
+      subjectMenu.classList.add("hidden");
+    });
+
+
+    const questionToggleMain = document.getElementById("questionToggleMain");
+    const questionMenuMain = document.getElementById("questionMenuMain");
+    const questionCountLabelMain = document.getElementById("questionCountLabelMain");
+
+    questionToggleMain?.addEventListener("click", (e) => {
+      e.preventDefault();
+      questionMenuMain.classList.toggle("hidden");
+    });
+
+    questionMenuMain?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-count]");
+      if (!btn) return;
+      const count = btn.getAttribute("data-count");
+      questionCountLabelMain.textContent = count;
+      questionMenuMain.classList.add("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!subjectToggle?.contains(e.target) && !subjectMenu?.contains(e.target)) {
+        subjectMenu?.classList.add("hidden");
+      }
+      if (!questionToggleMain?.contains(e.target) && !questionMenuMain?.contains(e.target)) {
+        questionMenuMain?.classList.add("hidden");
+      }
+      
+      // Handle correct answer dropdown
+      const correctToggle = e.target.closest('.correct-toggle');
+      if (correctToggle) {
+        e.preventDefault();
+        const menu = correctToggle.nextElementSibling;
+        menu.classList.toggle('hidden');
+        // Close other correct menus
+        document.querySelectorAll('.correct-menu').forEach(m => {
+          if (m !== menu) m.classList.add('hidden');
+        });
+      } else {
+        // Close all correct menus if clicking outside
+        document.querySelectorAll('.correct-menu').forEach(m => m.classList.add('hidden'));
+      }
+      
+      // Handle correct answer selection
+      const correctBtn = e.target.closest('[data-correct]');
+      if (correctBtn) {
+        const value = correctBtn.getAttribute('data-correct');
+        const label = correctBtn.closest('.correct-menu').previousElementSibling.querySelector('.correct-label');
+        label.textContent = value;
+        correctBtn.closest('.correct-menu').classList.add('hidden');
+      }
+    });
+
+    const sidebarNav = document.getElementById("sidebarNav");
+    sidebarNav?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-section]");
+      if (!btn) return;
+      sidebarNav.querySelectorAll("button[data-section]").forEach((el) => {
+        el.classList.remove("bg-[#F2E6D5]", "border", "border-[#E2D2BD]", "font-semibold", "text-[#3F362A]");
+        el.classList.add("font-medium", "text-[#6A6052]");
+      });
+      btn.classList.add("bg-[#F2E6D5]", "border", "border-[#E2D2BD]", "font-semibold", "text-[#3F362A]");
+    });
+
+    const questionList = document.getElementById("questionList");
+    const questionCountEl = document.getElementById("questionCount");
+    const questionCountMobileEl = document.getElementById("questionCount-mobile");
+
+    function updateQuestionCount() {
+      const count = questionList.querySelectorAll(".question-card").length;
+      const questionCountEl = document.getElementById("questionCount");
+      if (questionCountEl) questionCountEl.textContent = String(count);
+      updateTotalMarks();
+    }
+    
+    function updateTotalMarks() {
+      const pointsInputs = document.querySelectorAll(".points-input");
+      let total = 0;
+      pointsInputs.forEach(input => {
+        total += parseInt(input.value) || 0;
+      });
+      const totalMarksEl = document.getElementById("totalMarks");
+      if (totalMarksEl) totalMarksEl.textContent = String(total);
+    }
+
+    updateQuestionCount();
+
+    questionList.addEventListener("click", (e) => {
+      const delBtn = e.target.closest(".delete-question");
+      if (!delBtn) return;
+      const card = delBtn.closest(".question-card");
+      if (!card) return;
+      card.remove();
+      updateQuestionCount();
+    });
+
+
+    // Add Question Button Functionality
+    const addQuestionBtn = document.getElementById("addQuestionBtn");
+    addQuestionBtn?.addEventListener("click", () => {
+      const newId = questionList.querySelectorAll(".question-card").length + 1;
+      const newQuestion = createQuestionCard(newId);
+      addQuestionBtn.before(newQuestion);
+      addDragListeners(newQuestion);
+      updateQuestionCount();
+      
+      // Focus on the new question input and setup textarea auto-resize
+      const questionInput = newQuestion.querySelector('textarea[placeholder="Untitled Question"]');
+      questionInput?.focus();
+      if (questionInput) {
+        questionInput.style.height = 'auto';
+        questionInput.style.height = questionInput.scrollHeight + 'px';
+      }
+      renumberQuestions();
+    });
+    
+    // Function to create a new question card
+    function createQuestionCard(id, questionText = '', questionType = 'multiple-choice') {
+      const wrapper = document.createElement("div");
+      wrapper.className = "question-card bg-white rounded-2xl border border-[#E0D2BD] shadow-sm hover:shadow-md transition-shadow";
+      wrapper.setAttribute("data-question-id", String(id));
+      
+      const optionsHtml = questionType === 'multiple-choice' ? `
+        <div class="options-container ml-0 sm:ml-7 space-y-2 sm:space-y-3">
+          <div class="option-item flex items-center gap-2 sm:gap-3 group">
+            <input type="radio" name="q${id}" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+            <input type="text" placeholder="Option 1" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0">
+            <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+              <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="option-item flex items-center gap-2 sm:gap-3 group">
+            <input type="radio" name="q${id}" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+            <input type="text" placeholder="Option 2" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0">
+            <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+              <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          <button class="add-option flex items-center gap-2 text-[#A18C6B] hover:text-[#8D7F6B] p-2 text-sm">
+            <svg width="14" height="14" sm:width="16" sm:height="16" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            Add option
+          </button>
+        </div>
+      ` : `
+        <div class="options-container ml-0 sm:ml-7">
+          <textarea placeholder="Short answer text" class="w-full p-3 border border-[#D9C8B1] rounded-lg text-sm resize-none bg-[#F9F6F0] text-[#4B4134]" rows="3" disabled></textarea>
+        </div>
+      `;
+      
+      wrapper.innerHTML = `
+        <div class="p-4 sm:p-5 lg:p-6">
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="flex items-start gap-2 sm:gap-3">
+              <button class="drag-handle mt-2 p-1 text-[#C1B09B] hover:text-[#A18C6B] cursor-grab hidden sm:block flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/>
+                  <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
+                  <circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/>
+                </svg>
+              </button>
+              <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <span class="question-number text-sm font-semibold text-[#8E806D] flex-shrink-0">Q.${id}</span>
+                <textarea placeholder="Untitled Question" class="flex-1 text-sm sm:text-base font-medium border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B3F31] resize-none overflow-hidden min-w-0" rows="1" style="min-height: 1.5rem;">${questionText || 'Untitled Question'}</textarea>
+              </div>
+              <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                <select class="question-type text-xs sm:text-sm border border-[#D9C8B1] rounded px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 bg-white text-[#5D4C37]">
+                  <option value="multiple-choice" ${questionType === 'multiple-choice' ? 'selected' : ''}>MCQ</option>
+                  <option value="short-answer" ${questionType === 'short-answer' ? 'selected' : ''}>Short</option>
+                  <option value="paragraph" ${questionType === 'paragraph' ? 'selected' : ''}>Long</option>
+                </select>
+                <button class="delete-question p-1 sm:p-1.5 md:p-2 text-[#B2A28E] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded flex-shrink-0">
+                  <svg width="12" height="12" sm:width="14" sm:height="14" md:width="16" md:height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          ${optionsHtml}
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4 md:mt-6 pt-3 sm:pt-4 border-t border-[#E8DCC6] gap-2 sm:gap-3">
+            <div class="flex flex-col xs:flex-row xs:items-center gap-2 sm:gap-3 md:gap-6">
+              <label class="flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F]">
+                <input type="checkbox" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+                <span class="whitespace-nowrap">Required</span>
+              </label>
+              <div class="flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F]">
+                <span class="whitespace-nowrap">Points:</span>
+                <input type="number" value="1" min="0" max="100" class="points-input w-10 sm:w-12 md:w-14 lg:w-16 border border-[#D9C8B1] rounded px-1 sm:px-2 py-1 text-center text-xs sm:text-sm bg-white flex-shrink-0">
+              </div>
+              ${questionType === 'multiple-choice' ? `
+              <div class="relative">
+                <button class="correct-toggle flex items-center gap-2 text-xs sm:text-sm text-[#6B5D4F] border border-[#D9C8B1] rounded px-2 py-1 bg-white hover:bg-[#F9F6F0]">
+                  <span>Correct:</span>
+                  <span class="correct-label">Option 1</span>
+                  <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 10l5 5 5-5z"/>
+                  </svg>
+                </button>
+                <div class="correct-menu hidden absolute top-full left-0 mt-1 bg-white border border-[#E8DCC6] rounded-lg shadow-lg z-10 min-w-[100px]">
+                  <button data-correct="Option 1" class="block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]">Option 1</button>
+                  <button data-correct="Option 2" class="block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]">Option 2</button>
+                </div>
+              </div>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2 justify-end">
+              <button class="duplicate-question p-1 sm:p-1.5 md:p-2 text-[#B2A28E] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded flex-shrink-0" title="Duplicate">
+                <svg width="12" height="12" sm:width="14" sm:height="14" md:width="16" md:height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      return wrapper;
+    }
+
+    // Points input change handler
+    questionList.addEventListener("input", (e) => {
+      if (e.target.classList.contains('points-input')) {
+        updateTotalMarks();
+      }
+    });
+    
+    // Function to update correct answer dropdown
+    function updateCorrectAnswerDropdown(questionCard) {
+      const correctMenu = questionCard.querySelector('.correct-menu');
+      if (!correctMenu) return;
+      
+      const options = questionCard.querySelectorAll('.option-item');
+      correctMenu.innerHTML = '';
+      
+      options.forEach((option, index) => {
+        const optionText = option.querySelector('input[type="text"]')?.value || `Option ${index + 1}`;
+        const button = document.createElement('button');
+        button.setAttribute('data-correct', optionText);
+        button.className = 'block w-full px-3 py-2 text-xs text-left hover:bg-[#F9F6F0]';
+        button.textContent = optionText;
+        correctMenu.appendChild(button);
+      });
+    }
+
+    // Question List Event Handlers
+    questionList.addEventListener("click", (e) => {
+      // Add option functionality
+      const addOptionBtn = e.target.closest(".add-option");
+      if (addOptionBtn) {
+        const container = addOptionBtn.parentElement;
+        const questionCard = addOptionBtn.closest('.question-card');
+        const questionId = questionCard.getAttribute('data-question-id');
+        const optionCount = container.querySelectorAll('.option-item').length + 1;
+        
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'option-item flex items-center gap-2 sm:gap-3 group';
+        optionDiv.innerHTML = `
+          <input type="radio" name="q${questionId}" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+          <input type="text" placeholder="Option ${optionCount}" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0">
+          <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+            <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        `;
+        container.insertBefore(optionDiv, addOptionBtn);
+        updateCorrectAnswerDropdown(questionCard);
+        
+        // Focus on the new option input
+        const newInput = optionDiv.querySelector('input[type="text"]');
+        newInput?.focus();
+      }
+      
+      // Remove option functionality
+      const removeOptionBtn = e.target.closest(".remove-option");
+      if (removeOptionBtn) {
+        const optionDiv = removeOptionBtn.closest('.option-item');
+        const container = optionDiv.parentElement;
+        const questionCard = removeOptionBtn.closest('.question-card');
+        if (container.querySelectorAll('.option-item').length > 1) {
+          optionDiv.remove();
+          updateCorrectAnswerDropdown(questionCard);
+        }
+      }
+      
+      // Delete question functionality
+      const deleteBtn = e.target.closest(".delete-question");
+      if (deleteBtn) {
+        const card = deleteBtn.closest(".question-card");
+        if (card && confirm('Are you sure you want to delete this question?')) {
+          card.remove();
+          updateQuestionCount();
+          renumberQuestions();
+        }
+      }
+      
+      // Duplicate question functionality
+      const duplicateBtn = e.target.closest(".duplicate-question");
+      if (duplicateBtn) {
+        const card = duplicateBtn.closest(".question-card");
+        const questionText = card.querySelector('input[type="text"]').value;
+        const questionType = card.querySelector('.question-type').value;
+        const points = card.querySelector('input[type="number"]').value;
+        const isRequired = card.querySelector('input[type="checkbox"]').checked;
+        
+        const newId = questionList.querySelectorAll(".question-card").length + 1;
+        const newCard = createQuestionCard(newId, questionText + ' (Copy)', questionType);
+        
+        // Copy settings
+        newCard.querySelector('input[type="number"]').value = points;
+        newCard.querySelector('input[type="checkbox"]').checked = isRequired;
+        
+        // Copy options if multiple choice
+        if (questionType === 'multiple-choice') {
+          const originalOptions = card.querySelectorAll('.option-item input[type="text"]');
+          const newOptions = newCard.querySelectorAll('.option-item input[type="text"]');
+          
+          originalOptions.forEach((option, index) => {
+            if (newOptions[index]) {
+              newOptions[index].value = option.value;
+            } else if (option.value.trim()) {
+              // Add additional options if needed
+              const addBtn = newCard.querySelector('.add-option');
+              addBtn?.click();
+              const lastOption = newCard.querySelectorAll('.option-item input[type="text"]');
+              lastOption[lastOption.length - 1].value = option.value;
+            }
+          });
+        }
+        
+        card.parentNode.insertBefore(newCard, card.nextSibling);
+        addDragListeners(newCard);
+        updateQuestionCount();
+      }
+    });
+    
+    // Question type change handler
+    questionList.addEventListener("change", (e) => {
+      if (e.target.classList.contains('question-type')) {
+        const questionCard = e.target.closest('.question-card');
+        const questionId = questionCard.getAttribute('data-question-id');
+        const optionsContainer = questionCard.querySelector('.options-container');
+        const questionType = e.target.value;
+        
+        if (questionType === 'multiple-choice') {
+          optionsContainer.innerHTML = `
+            <div class="option-item flex items-center gap-2 sm:gap-3 group">
+              <input type="radio" name="q${questionId}" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+              <input type="text" placeholder="Option 1" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0">
+              <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+                <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="option-item flex items-center gap-2 sm:gap-3 group">
+              <input type="radio" name="q${questionId}" class="w-4 h-4 text-[#C58F39] flex-shrink-0">
+              <input type="text" placeholder="Option 2" class="flex-1 text-sm border-none outline-none bg-transparent focus:bg-[#F9F6F0] p-2 rounded text-[#4B4134] min-w-0">
+              <button class="remove-option p-1 text-[#C0AE99] hover:text-[#A38F77] hover:bg-[#F2E5D3] rounded opacity-0 group-hover:opacity-100 flex-shrink-0">
+                <svg width="12" height="12" sm:width="14" sm:height="14" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+              </button>
+            </div>
+            <button class="add-option flex items-center gap-2 text-[#A18C6B] hover:text-[#8D7F6B] p-2 text-sm">
+              <svg width="14" height="14" sm:width="16" sm:height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+              </svg>
+              Add option
+            </button>
+          `;
+        } else {
+          const rows = questionType === 'paragraph' ? '6' : '3';
+          const placeholder = questionType === 'paragraph' ? 'Long answer text' : 'Short answer text';
+          optionsContainer.innerHTML = `
+            <textarea placeholder="${placeholder}" class="w-full p-3 border border-[#D9C8B1] rounded-lg text-sm resize-none bg-[#F9F6F0] text-[#4B4134]" rows="${rows}" disabled></textarea>
+          `;
+        }
+      }
+    });
+    
+    // Function to renumber questions
+    function renumberQuestions() {
+      const cards = questionList.querySelectorAll('.question-card');
+      cards.forEach((card, index) => {
+        const newId = index + 1;
+        card.setAttribute('data-question-id', String(newId));
+        
+        // Update question number display
+        const questionNumber = card.querySelector('.question-number');
+        if (questionNumber) {
+          questionNumber.textContent = `Q.${newId}`;
+        }
+        
+        // Update radio button names
+        const radios = card.querySelectorAll('input[type="radio"]');
+        radios.forEach(radio => {
+          radio.name = `q${newId}`;
+        });
+      });
+    }
+
+    const resetBtn = document.getElementById("resetBtn");
+    resetBtn?.addEventListener("click", () => {
+      window.location.reload();
+    });
+    
+    const saveBtn = document.getElementById("saveBtn");
+    saveBtn?.addEventListener("click", () => {
+      saveBtn.textContent = "Saved";
+      saveBtn.classList.add("bg-[#B8832F]");
+      setTimeout(() => {
+        saveBtn.innerHTML = '<span class="hidden sm:inline">Update &amp; Save</span><span class="sm:hidden">Save</span>';
+        saveBtn.classList.remove("bg-[#B8832F]");
+      }, 1200);
+    });
+
+    // Choice selection functionality
+    function selectChoice(choiceElement) {
+      const questionCard = choiceElement.closest('.question-card');
+      const allChoices = questionCard.querySelectorAll('.choice-option');
+      const circle = choiceElement.querySelector('.choice-circle');
+      
+      // Reset all choices in this question
+      allChoices.forEach(choice => {
+        const choiceCircle = choice.querySelector('.choice-circle');
+        choiceCircle.classList.remove('bg-[#2F2A24]', 'border-[#2F2A24]');
+        choiceCircle.classList.add('bg-white', 'border-[#D1C3B0]');
+      });
+      
+      // Select clicked choice
+      circle.classList.remove('bg-white', 'border-[#D1C3B0]');
+      circle.classList.add('bg-[#2F2A24]', 'border-[#2F2A24]');
+    }
+    
+    // Enhanced Drag and Drop functionality
+    let draggedElement = null;
+    let scrollInterval = null;
+    let dropIndicator = null;
+    
+    // Create drop indicator
+    function createDropIndicator() {
+      const indicator = document.createElement('div');
+      indicator.className = 'drop-indicator h-1 bg-blue-500 rounded-full mx-4 my-2 opacity-0 transition-opacity duration-200';
+      indicator.style.display = 'none';
+      return indicator;
+    }
+    
+    // Initialize drag listeners for existing questions and update counts
+    document.querySelectorAll('.question-card').forEach(card => {
+      addDragListeners(card);
+    });
+    updateQuestionCount();
+    renumberQuestions();
+    
+    // Event delegation for all inputs
+    questionList.addEventListener('input', (e) => {
+      // Auto-resize textarea
+      if (e.target.tagName === 'TEXTAREA' && e.target.placeholder === 'Untitled Question') {
+        e.target.style.height = 'auto';
+        e.target.style.height = e.target.scrollHeight + 'px';
+      }
+      // Update total marks when points change
+      if (e.target.classList.contains('points-input')) {
+        updateTotalMarks();
+      }
+      // Update correct answer dropdown when option text changes
+      if (e.target.type === 'text' && e.target.closest('.option-item')) {
+        const questionCard = e.target.closest('.question-card');
+        updateCorrectAnswerDropdown(questionCard);
+      }
+    });
+    
+    // Also listen for change events
+    questionList.addEventListener('change', (e) => {
+      if (e.target.classList.contains('points-input')) {
+        updateTotalMarks();
+      }
+    });
+    
+    // Global event listener for all points inputs
+    document.addEventListener('input', (e) => {
+      if (e.target.classList.contains('points-input')) {
+        updateTotalMarks();
+      }
+    });
+    
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('points-input')) {
+        updateTotalMarks();
+      }
+    });
+    
+    // Initialize existing textareas
+    document.querySelectorAll('textarea[placeholder="Untitled Question"]').forEach(textarea => {
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    });
+    
+    function addDragListeners(card) {
+      const dragHandle = card.querySelector('.drag-handle');
+      
+      dragHandle?.addEventListener('mousedown', (e) => {
+        card.draggable = true;
+        dragHandle.style.cursor = 'grabbing';
+      });
+      
+      dragHandle?.addEventListener('mouseup', (e) => {
+        dragHandle.style.cursor = 'grab';
+      });
+      
+      card.addEventListener('dragstart', (e) => {
+        draggedElement = card;
+        card.classList.add('opacity-50', 'scale-105', 'shadow-2xl', 'z-50');
+        e.dataTransfer.effectAllowed = 'move';
+        
+        // Create and add drop indicator
+        dropIndicator = createDropIndicator();
+        questionList.appendChild(dropIndicator);
+        
+        // Start auto-scroll monitoring
+        startAutoScroll();
+      });
+      
+      card.addEventListener('dragend', (e) => {
+        card.classList.remove('opacity-50', 'scale-105', 'shadow-2xl', 'z-50');
+        const dragHandle = card.querySelector('.drag-handle');
+        if (dragHandle) dragHandle.style.cursor = 'grab';
+        draggedElement = null;
+        
+        // Remove drop indicator
+        if (dropIndicator) {
+          dropIndicator.remove();
+          dropIndicator = null;
+        }
+        
+        // Stop auto-scroll
+        stopAutoScroll();
+        
+        // Remove all drop zone highlights
+        document.querySelectorAll('.drop-zone-active').forEach(el => {
+          el.classList.remove('drop-zone-active');
+        });
+      });
+      
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        if (draggedElement && draggedElement !== card) {
+          // Show drop indicator
+          const rect = card.getBoundingClientRect();
+          const midY = rect.top + rect.height / 2;
+          const dropAbove = e.clientY < midY;
+          
+          // Position drop indicator
+          if (dropIndicator) {
+            dropIndicator.style.display = 'block';
+            dropIndicator.classList.add('opacity-100');
+            
+            if (dropAbove) {
+              card.parentNode.insertBefore(dropIndicator, card);
+            } else {
+              card.parentNode.insertBefore(dropIndicator, card.nextSibling);
+            }
+          }
+          
+          // Add visual feedback to target
+          card.classList.add('drop-zone-active');
+        }
+      });
+      
+      card.addEventListener('dragleave', (e) => {
+        card.classList.remove('drop-zone-active');
+      });
+      
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (draggedElement && draggedElement !== card) {
+          const rect = card.getBoundingClientRect();
+          const midY = rect.top + rect.height / 2;
+          const dropAbove = e.clientY < midY;
+          
+          if (dropAbove) {
+            card.parentNode.insertBefore(draggedElement, card);
+          } else {
+            card.parentNode.insertBefore(draggedElement, card.nextSibling);
+          }
+          
+          renumberQuestions();
+        }
+      });
+    }
+    
+    // Auto-scroll functionality
+    function startAutoScroll() {
+      scrollInterval = setInterval(() => {
+        if (!draggedElement) return;
+        
+        const scrollContainer = document.querySelector('.overflow-y-auto');
+        const containerRect = scrollContainer.getBoundingClientRect();
+        const scrollThreshold = 100;
+        const scrollSpeed = 10;
+        
+        // Get mouse position during drag
+        document.addEventListener('dragover', handleAutoScroll);
+        
+        function handleAutoScroll(e) {
+          const mouseY = e.clientY;
+          
+          // Scroll up
+          if (mouseY < containerRect.top + scrollThreshold) {
+            scrollContainer.scrollTop -= scrollSpeed;
+          }
+          // Scroll down
+          else if (mouseY > containerRect.bottom - scrollThreshold) {
+            scrollContainer.scrollTop += scrollSpeed;
+          }
+        }
+      }, 16); // ~60fps
+    }
+    
+    function stopAutoScroll() {
+      if (scrollInterval) {
+        clearInterval(scrollInterval);
+        scrollInterval = null;
+      }
+    }
+    
+
+  </script>
+
+</body></html>

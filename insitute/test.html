@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osmium | JEE Mains Mock Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .brand span:nth-of-type(1) {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .brand span:nth-of-type(2) {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Groups for header layout */
+        .header-group-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Hamburger menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 8px;
+            gap: 4px;
+        }
+
+        .hamburger span {
+            width: 20px;
+            height: 2px;
+            background: #1e293b;
+            transition: all 0.3s;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* Mobile overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+        }
+        
+        .header-group-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Sub-header styles */
+        .sub-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 16px 0 16px;
+            border-radius: 8px 8px 0 0;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .sub-header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .sub-header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* Custom dropdown styles */
+        .custom-dropdown {
+            position: relative;
+        }
+
+        .dropdown-selected {
+            padding: 10px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-selected:hover {
+            border-color: #C58F39;
+            box-shadow: 0 0 0 3px rgba(197, 143, 57, 0.1);
+        }
+
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            display: none;
+            margin-top: 4px;
+        }
+
+        .dropdown-options.show {
+            display: block;
+        }
+
+        .dropdown-option {
+            padding: 10px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-option:hover {
+            background: #f8fafc;
+        }
+
+        .dropdown-option:first-child {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        .dropdown-option:last-child {
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* Stat styles (used in header and question card) */
+        .header-stat {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .header-stat span {
+            font-weight: 600;
+            color: #1e293b;
+            margin-left: 8px;
+        }
+
+        .mark-positive {
+            color: #1E7021 !important;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .mark-negative {
+            color: #892929 !important;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .time-remaining {
+            text-align: right;
+        }
+
+        .time-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .time-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .user-id {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Main Content Area */
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 0 16px 16px 16px;
+            min-height: 0;
+        }
+        
+
+
+        .question-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .question-text {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            color: #1e293b;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .option:hover {
+            background: #f8fafc;
+        }
+
+        /* Radio button style to match image */
+        .radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        /* CORRECTED: Selected radio style from image */
+        .radio.selected {
+            border-color: #C58F39;
+            background: #f5f0e8;
+        }
+
+        .radio.selected::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #C58F39;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #1e293b;
+        }
+
+        /* Question Actions Bar */
+        .actions {
+            border-top: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fdfdfd;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .actions-left {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        /* This is the light grey button style */
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        /* This is the accent button style */
+        .btn-primary {
+            background: #C58F39;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #a67429;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 320px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            overflow: hidden;
+            border-left: 1px solid #e2e8f0;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        /* Mobile close button */
+        .sidebar-close {
+            display: none;
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #64748b;
+            z-index: 10;
+        }
+
+        .sidebar-close:hover {
+            background: #e2e8f0;
+        }
+
+        /* Single sidebar card */
+        .palette-card {
+            background: white;
+            border-radius: 0;
+            border: none;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 0 #f1f5f9;
+        }
+
+        .palette-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            background: white;
+            position: relative;
+        }
+
+        .palette-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -0.025em;
+        }
+
+        /* Legend Styles - horizontal layout */
+        .palette-legend {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+            background: #fafbfc;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-item .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-answered {
+            background: #4A8C53;
+        }
+
+        .dot-marked {
+            background: #6F6CBF;
+        }
+
+        .dot-not-answered {
+            background: #F3F3F2;
+            border: 1px solid #d1d5db;
+        }
+
+        .palette-grid {
+            padding: 16px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .question-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-answered {
+            background: #4A8C53;
+            color: white;
+        }
+
+        .btn-marked {
+            background: #6F6CBF;
+            color: white;
+        }
+
+        .btn-not-answered {
+            background: #F3F3F2;
+            color: #1e293b;
+            border: 1px solid #d1d5db;
+        }
+        
+        .btn-current {
+            background: #C58F39;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(197, 143, 57, 0.5);
+        }
+
+        .palette-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #f1f5f9;
+            background: white;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: #C58F39;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(197, 143, 57, 0.2);
+        }
+
+        .submit-btn:hover {
+            background: #a67429;
+            box-shadow: 0 4px 8px rgba(197, 143, 57, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        /* --- Responsive Design --- */
+
+        /* Tablet */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 280px;
+            }
+            .question-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .sub-header {
+                margin: 16px;
+                margin-bottom: 0;
+                padding: 16px;
+            }
+            .question-card {
+                margin: 0 16px 16px 16px;
+            }
+        }
+
+        /* Mobile Footer */
+        .mobile-footer {
+            display: none;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 16px;
+            }
+
+            .hamburger {
+                display: flex;
+                order: -1;
+            }
+
+            .brand span:nth-of-type(2) {
+                display: none;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .time-label {
+                display: none;
+            }
+
+            .time-value {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .main-container {
+                flex-direction: column;
+                padding-bottom: 80px;
+            }
+
+            .question-area {
+                overflow-y: auto;
+            }
+
+            .mobile-footer {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                border-top: 1px solid #e2e8f0;
+                padding: 12px 16px;
+                gap: 8px;
+                z-index: 100;
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .mobile-footer .btn {
+                flex: 1;
+                padding: 12px 8px;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .mobile-footer .btn-primary {
+                background: #C58F39;
+            }
+
+            .mobile-footer .btn-primary:hover {
+                background: #a67429;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                right: -280px;
+                height: 100vh;
+                width: 280px;
+                z-index: 999;
+                border-left: none;
+                box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .sidebar.open {
+                right: 0;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .sidebar-close {
+                display: flex;
+            }
+
+            .sub-header {
+                margin: 12px;
+                margin-bottom: 0;
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+
+            .sub-header-right {
+                justify-content: space-between;
+            }
+
+            .question-card {
+                margin: 0 12px 12px 12px;
+                min-height: auto;
+            }
+
+            .question-content {
+                padding: 16px;
+                overflow-y: visible;
+            }
+
+            .question-text {
+                font-size: 15px;
+                margin-bottom: 16px;
+            }
+
+            .palette-header {
+                padding: 24px 24px 20px 24px;
+            }
+
+            .palette-legend {
+                flex-direction: column;
+                gap: 16px;
+                padding: 20px 24px;
+                font-size: 12px;
+            }
+
+            .legend-item {
+                justify-content: flex-start;
+                gap: 12px;
+            }
+
+            .palette-grid {
+                padding: 20px 24px;
+            }
+
+            .question-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 12px;
+            }
+
+            .question-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 13px;
+            }
+
+            .palette-footer {
+                padding: 20px 24px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .submit-btn {
+                padding: 14px 16px;
+                font-size: 13px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <!-- Left side of header -->
+        <div class="header-group-left">
+            <div class="hamburger" onclick="toggleSidebar()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="brand">
+                <img loading="lazy" style="height:30px; width:auto;" src="https://osmium.co.in/cdnLogo" alt="Osmium Logo">
+                <span>Osmium</span>
+                <span>JEE Mains Mock Test</span>
+            </div>
+        </div>
+        
+        <!-- Right side of header -->
+        <div class="header-group-right">
+            <div class="time-remaining">
+                <div class="time-label">Time Remaining:</div>
+                <div class="time-value" id="timer">00:45:48</div>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name">Shristi Patel</div>
+                    <div class="user-id">24BTCSE046</div>
+                </div>
+                <div class="user-avatar">SP</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sidebar overlay -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="main-container">
+        <!-- Main Question Area -->
+        <div class="question-area">
+            <!-- Sub-header with subject selector and stats -->
+            <div class="sub-header">
+                <div class="sub-header-left">
+                    <div class="custom-dropdown">
+                        <div class="dropdown-selected" onclick="toggleDropdown()">
+                            <span id="selectedSubject">Physics</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6,9 12,15 18,9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="dropdown-options" id="dropdownOptions">
+                            <div class="dropdown-option" onclick="selectSubject('Physics')">Physics</div>
+                            <div class="dropdown-option" onclick="selectSubject('Chemistry')">Chemistry</div>
+                            <div class="dropdown-option" onclick="selectSubject('Mathematics')">Mathematics</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-header-right">
+                    <div class="header-stat">
+                        Marks
+                        <span class="mark-positive">+4</span>
+                        <span class="mark-negative">-1</span>
+                    </div>
+                    <div class="header-stat">
+                        Time
+                        <span>5:48</span>
+                    </div>
+                </div>
+            </div>
+            <div class="question-card">
+                
+
+                
+                <!-- Question content -->
+                <div class="question-content">
+                    <div class="question-text">
+                        <strong>1.</strong> A 3 m long wire of radius 3 mm shows an extension of 0.1 mm when loaded vertically by a mass of 50 kg in an experiment to determine Young's modulus. The value of Young's modulus of the wire as per this experiment is Nm, where the value of g is: (Take m/s)
+                    </div>
+                    
+                    <div class="options">
+                        <div class="option" onclick="selectOption(1)">
+                            <div class="radio" id="radio1"></div>
+                            <div class="option-text">2.5</div>
+                        </div>
+                        <div class="option" onclick="selectOption(2)">
+                            <div class="radio" id="radio2"></div>
+                            <div class="option-text">25</div>
+                        </div>
+                        <div class="option" onclick="selectOption(3)">
+                            <!-- CORRECTED: Restored light gold background -->
+                            <div class="radio selected" id="radio3"></div>
+                            <div class="option-text">10</div>
+                        </div>
+                        <div class="option" onclick="selectOption(4)">
+                            <div class="radio" id="radio4"></div>
+                            <div class="option-text">5</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action bar at bottom -->
+                <div class="actions">
+                    <div class="actions-left">
+                        <button class="btn btn-secondary">Mark for Review & Next</button>
+                        <button class="btn btn-secondary">Clear</button>
+                    </div>
+                    <button class="btn btn-primary">Save & Next</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar (Question Palette) -->
+        <div class="sidebar">
+            <button class="sidebar-close" onclick="closeSidebar()">&times;</button>
+            <div class="palette-card">
+                <div class="palette-header">
+                    <div class="palette-title">Physics</div>
+                </div>
+                
+                <div class="palette-legend">
+                    <div class="legend-item">
+                        <div class="status-dot dot-answered"></div>
+                        8 Answered
+                    </div>
+                    <div class="legend-item">
+                        <div class="status-dot dot-marked"></div>
+                        6 Marked
+                    </div>
+                    <div class="legend-item">
+                        <div class="status-dot dot-not-answered"></div>
+                        6 Not Answered
+                    </div>
+                </div>
+                
+                <div class="palette-grid">
+                    <div class="question-grid" id="questionGrid"></div>
+                </div>
+                
+                <div class="palette-footer">
+                    <button class="submit-btn">Submit Test</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Mobile Footer -->
+    <div class="mobile-footer">
+        <button class="btn btn-secondary">Mark & Next</button>
+        <button class="btn btn-secondary">Clear</button>
+        <button class="btn btn-primary">Save & Next</button>
+    </div>
+
+    <script>
+        let selectedOption = 3;
+        let currentQuestion = 1; 
+        let timeRemaining = 45 * 60 + 48; 
+
+        function selectOption(option) {
+            document.querySelectorAll('.radio').forEach(r => r.classList.remove('selected'));
+            document.getElementById(`radio${option}`).classList.add('selected');
+            selectedOption = option;
+        }
+
+        function generateQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = ''; 
+
+            for (let i = 1; i <= 25; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'question-btn';
+                btn.textContent = i;
+                
+                // Add status class (mock data)
+                if (i <= 8) {
+                    btn.classList.add('btn-answered');
+                } else if (i <= 14) {
+                    btn.classList.add('btn-marked');
+                } else {
+                    btn.classList.add('btn-not-answered');
+                }
+                
+                // Add current question highlight
+                if (i === currentQuestion) {
+                    btn.classList.add('btn-current');
+                }
+                
+                btn.onclick = () => selectQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function selectQuestion(num) {
+            currentQuestion = num;
+            generateQuestionGrid(); 
+            
+            // In a real app, you would load question data for `num` here
+        }
+
+        function updateTimer() {
+            const timerEl = document.getElementById('timer');
+            if (!timerEl) return;
+
+            const hours = Math.floor(timeRemaining / 3600);
+            const minutes = Math.floor((timeRemaining % 3600) / 60);
+            const seconds = timeRemaining % 60;
+            
+            timerEl.textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            if (timeRemaining > 0) {
+                timeRemaining--;
+            } else {
+                // Handle timer end
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const hamburger = document.querySelector('.hamburger');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+            hamburger.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const hamburger = document.querySelector('.hamburger');
+            
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+            hamburger.classList.remove('active');
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownOptions');
+            dropdown.classList.toggle('show');
+        }
+
+        function selectSubject(subject) {
+            document.getElementById('selectedSubject').textContent = subject;
+            document.getElementById('dropdownOptions').classList.remove('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.custom-dropdown');
+            if (!dropdown.contains(event.target)) {
+                document.getElementById('dropdownOptions').classList.remove('show');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateQuestionGrid();
+            setInterval(updateTimer, 1000);
+            updateTimer(); 
+        });
+    </script>
+</body>
+</html>

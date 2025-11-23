@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osmium Student Analytics</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans (Matches the clean UI font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Config for Exact Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        'osmium-bg': '#F8F8F6', // Main background
+                        'sidebar-bg': '#FFFFFF', // Sidebar background
+                        'card-bg': '#FFFFFF',
+                        'primary-text': '#111827',
+                        'secondary-text': '#6B7280',
+                        'accent-brown': '#C4A484', // The gold/brown accent
+                        'accent-brown-light': '#E8E2D2', // Lighter brown for backgrounds
+                        'active-nav': '#EBE8E2', // Sidebar active item
+                        'danger-red': '#EF4444',
+                        'success-green': '#10B981',
+                    },
+                    boxShadow: {
+                        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E5E7EB;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D1D5DB;
+        }
+
+        /* Progress Bar Animation */
+        @keyframes loadProgress {
+            from { width: 0; }
+        }
+        .progress-bar-fill {
+            animation: loadProgress 1s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-osmium-bg text-primary-text font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-sidebar-bg border-r border-gray-100 flex flex-col h-full hidden md:flex flex-shrink-0 z-20 transition-all duration-300" id="sidebar">
+        <!-- Logo Area -->
+        <div class="p-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center transform rotate-45 shadow-sm">
+                    <div class="w-3 h-3 bg-white transform -rotate-45"></div>
+                </div>
+                <span class="text-xl font-bold tracking-tight">Osmium</span>
+            </div>
+            <button class="p-1 hover:bg-gray-100 rounded-md text-gray-400">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="px-4 mb-6">
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                <input type="text" placeholder="Search" class="w-full pl-10 pr-12 py-2 bg-gray-50 border border-gray-100 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gray-200 transition-all">
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-400">Ctrl + F</span>
+            </div>
+        </div>
+
+        <!-- Menu -->
+        <div class="flex-1 overflow-y-auto px-4 space-y-6">
+            <!-- General -->
+            <div>
+                <div class="text-xs font-semibold text-gray-400 mb-2 px-2 uppercase tracking-wider">General</div>
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-900 bg-active-nav rounded-lg group transition-colors relative">
+                        <div class="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-1 bg-gray-800 rounded-r-full"></div>
+                        <i data-lucide="users" class="w-4 h-4 text-gray-800"></i>
+                        Student Management
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="folder-kanban" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Project Management
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="file-text" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Research paper
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="graduation-cap" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Exam & Tests
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        AI Mentor
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="book-open" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Study Materials
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Support -->
+            <div>
+                <div class="text-xs font-semibold text-gray-400 mb-2 px-2 uppercase tracking-wider">Support</div>
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="bell" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Notification
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <i data-lucide="headphones" class="w-4 h-4 text-gray-400 group-hover:text-gray-600"></i>
+                        Help & Support
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- User Profile (Bottom) -->
+        <div class="p-4 border-t border-gray-100">
+            <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                <div class="relative">
+                    <div class="w-9 h-9 rounded-full bg-yellow-200 flex items-center justify-center overflow-hidden border border-gray-200">
+                         <!-- Placeholder Avatar -->
+                         <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Suman" alt="User" class="w-full h-full">
+                    </div>
+                    <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 truncate">Suman</p>
+                    <p class="text-xs text-gray-500 truncate">Free Plan</p>
+                </div>
+                <i data-lucide="settings" class="w-4 h-4 text-gray-400"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto h-full relative">
+        <!-- Mobile Header -->
+        <div class="md:hidden flex items-center justify-between p-4 bg-white border-b sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center transform rotate-45">
+                    <div class="w-3 h-3 bg-white transform -rotate-45"></div>
+                </div>
+                <span class="text-lg font-bold">Osmium</span>
+            </div>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="p-2 text-gray-600">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-16 left-0 w-full bg-white border-b shadow-lg z-40 p-4">
+             <!-- Replicating menu for mobile roughly -->
+             <nav class="space-y-2">
+                <a href="#" class="block px-3 py-2 text-sm font-medium text-gray-700 bg-gray-50 rounded">Dashboard</a>
+                <a href="#" class="block px-3 py-2 text-sm font-medium text-gray-900 bg-active-nav rounded">Student Management</a>
+                <!-- More items... -->
+             </nav>
+        </div>
+
+        <div class="p-6 lg:p-8 max-w-[1400px] mx-auto">
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-xs text-gray-500 mb-6">
+                <span>All Student</span>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span>B.Tech-Sem 4</span>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span>Varun Kumar</span>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                <span class="text-gray-900 font-medium">Analytics</span>
+            </div>
+
+            <!-- Student Header Profile -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                    <div class="flex items-center gap-5">
+                        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-md bg-orange-100">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aman&backgroundColor=ffdfbf" alt="Student" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Aman Gupta</h1>
+                            <p class="text-sm text-gray-500 mt-1">RSE - B.Tech. - CSE (Semester - 3)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-2 shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download Report
+                        </button>
+                        <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center gap-2 shadow-sm">
+                            <i data-lucide="pencil" class="w-4 h-4"></i> Edit
+                        </button>
+                        <button class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition-colors">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex gap-8 mt-8 border-b border-gray-100">
+                    <button class="pb-3 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors">Profile</button>
+                    <button class="pb-3 text-sm font-medium text-gray-900 border-b-2 border-gray-900">Analytics</button>
+                    <button class="pb-3 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors">Files</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 mb-1">Average Session</p>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-bold text-gray-900">1h 10m</span>
+                            <span class="text-xs font-medium text-green-600 bg-green-50 px-1.5 py-0.5 rounded">+36min today</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 mb-1">Last Test Score</p>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-bold text-gray-900">120<span class="text-base text-gray-400 font-normal">/300</span></span>
+                            <span class="text-xs text-red-500 font-medium">..JEE Mains</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 mb-1">Assignment Pending</p>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-bold text-gray-900">9</span>
+                            <span class="text-xs font-medium text-green-600 bg-green-50 px-1.5 py-0.5 rounded">+126 this month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                
+                <!-- Left Column (Previous Exam Test Performances) -->
+                <div class="lg:col-span-3 bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-gray-900 text-lg">Previous Exam Test Performances</h3>
+                        <button class="text-gray-400 hover:text-gray-600"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-6">See previous done exam tests</p>
+
+                    <!-- Progress Visualization -->
+                    <div class="flex h-2.5 w-full rounded-full overflow-hidden mb-8 bg-gray-100">
+                        <div class="w-[30%] bg-[#8B7355]"></div>
+                        <div class="w-[25%] bg-[#A68A64] border-l border-white/20"></div>
+                        <div class="w-[25%] bg-[#C4A484] border-l border-white/20"></div>
+                        <div class="w-[20%] bg-[#E8E2D2] border-l border-white/20"></div>
+                    </div>
+
+                    <!-- List Items -->
+                    <div class="space-y-4">
+                        <!-- Item 1 -->
+                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-8 bg-[#8B7355] rounded-sm"></div>
+                                <div>
+                                    <p class="font-semibold text-gray-900 text-sm">JEE Mains <span class="text-gray-400 font-normal">- 2 Sep 2025</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button class="text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1.5 rounded hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">View Result</button>
+                                <span class="font-semibold text-sm text-gray-700 w-16 text-right">120<span class="text-gray-400 text-xs">/300</span></span>
+                            </div>
+                        </div>
+                        <!-- Item 2 -->
+                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-8 bg-[#A68A64] rounded-sm"></div>
+                                <div>
+                                    <p class="font-semibold text-gray-900 text-sm">JEE Mains <span class="text-gray-400 font-normal">- 28 Aug 2025</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button class="text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1.5 rounded hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">View Result</button>
+                                <span class="font-semibold text-sm text-gray-700 w-16 text-right">102<span class="text-gray-400 text-xs">/300</span></span>
+                            </div>
+                        </div>
+                        <!-- Item 3 -->
+                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-8 bg-[#C4A484] rounded-sm"></div>
+                                <div>
+                                    <p class="font-semibold text-gray-900 text-sm">JEE Mains <span class="text-gray-400 font-normal">- 18 Aug 2025</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button class="text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1.5 rounded hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">View Result</button>
+                                <span class="font-semibold text-sm text-gray-700 w-16 text-right">85<span class="text-gray-400 text-xs">/300</span></span>
+                            </div>
+                        </div>
+                         <!-- Item 4 -->
+                         <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors group">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-8 bg-[#E8E2D2] rounded-sm"></div>
+                                <div>
+                                    <p class="font-semibold text-gray-900 text-sm">JEE Mains <span class="text-gray-400 font-normal">- 15 Aug 2025</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button class="text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1.5 rounded hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">View Result</button>
+                                <span class="font-semibold text-sm text-gray-700 w-16 text-right">59<span class="text-gray-400 text-xs">/300</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-50">
+                        <span class="text-xs font-medium text-gray-400">4 out 15 Tests</span>
+                        <button class="text-xs font-bold text-[#C4A484] hover:text-[#A68A64]">View All Results</button>
+                    </div>
+                </div>
+
+                <!-- Right Column (Subject Wise Performance) -->
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-gray-900 text-lg">Subject Wise Performance</h3>
+                        <button class="flex items-center gap-1 text-xs font-medium bg-gray-50 px-2 py-1 rounded border border-gray-100 text-gray-600 hover:bg-gray-100">
+                            Sort <i data-lucide="arrow-up-down" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-8">See previous done exam tests</p>
+
+                    <div class="flex items-center justify-between text-xs text-gray-400 mb-4 uppercase tracking-wide">
+                        <span>Topics</span>
+                        <span>Accuracy</span>
+                    </div>
+
+                    <!-- Subject Progress Bars -->
+                    <div class="space-y-6 flex-1">
+                        <!-- Math -->
+                        <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Mathematics-I</span>
+                                <span class="text-xs font-bold text-gray-500">46.5%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 46.5%"></div>
+                            </div>
+                        </div>
+
+                         <!-- Programming -->
+                         <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Programming in C</span>
+                                <span class="text-xs font-bold text-gray-500">86.9%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 86.9%"></div>
+                            </div>
+                        </div>
+
+                         <!-- Comms -->
+                         <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Communication Skills</span>
+                                <span class="text-xs font-bold text-gray-500">68.5%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 68.5%"></div>
+                            </div>
+                        </div>
+
+                         <!-- Git -->
+                         <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Git & GitHub</span>
+                                <span class="text-xs font-bold text-gray-500">56.2%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 56.2%"></div>
+                            </div>
+                        </div>
+
+                         <!-- Graphics -->
+                         <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Engineering Graphics</span>
+                                <span class="text-xs font-bold text-gray-500">88.5%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 88.5%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Electrical -->
+                        <div>
+                            <div class="flex justify-between items-end mb-1.5">
+                                <span class="text-sm font-medium text-gray-700">Basic Electrical Eng...</span>
+                                <span class="text-xs font-bold text-gray-500">78.3%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 flex justify-end relative">
+                                <div class="bg-[#C4A484] h-1.5 rounded-full progress-bar-fill absolute right-0" style="width: 78.3%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center gap-2 text-xs text-gray-400">
+                        <i data-lucide="info" class="w-3 h-3"></i> This Data based on previous test
+                    </div>
+                </div>
+
+                <!-- Recommended Career Path -->
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col">
+                     <div class="mb-6">
+                        <h3 class="font-bold text-gray-900 text-lg">Recommended Career Path</h3>
+                        <p class="text-xs text-gray-500 mt-1">AI Career Recommendations Based on Student Strengths</p>
+                     </div>
+
+                     <div class="space-y-4 flex-1">
+                         <!-- Career Card 1 -->
+                         <div class="border border-gray-100 rounded-xl p-4 bg-gray-50/50">
+                             <div class="flex items-center gap-3 mb-3">
+                                 <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+                                     <i data-lucide="code-2" class="w-4 h-4"></i>
+                                 </div>
+                                 <h4 class="font-bold text-sm text-gray-900">Software Developer</h4>
+                             </div>
+                             <ul class="space-y-2">
+                                 <li class="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
+                                     <div class="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1 flex-shrink-0"></div>
+                                     <span>Strong performance in <strong>React Native</strong> indicating natural aptitude.</span>
+                                 </li>
+                                 <li class="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
+                                     <div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1 flex-shrink-0"></div>
+                                     <span>Frequently <strong>engages with</strong> topics, tests, or activities linked to this career.</span>
+                                 </li>
+                             </ul>
+                         </div>
+
+                         <!-- Career Card 2 -->
+                         <div class="border border-gray-100 rounded-xl p-4 bg-gray-50/50">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
+                                    <i data-lucide="layers" class="w-4 h-4"></i>
+                                </div>
+                                <h4 class="font-bold text-sm text-gray-900">Full-Stack Developer</h4>
+                            </div>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1 flex-shrink-0"></div>
+                                    <span>Strong performance in <strong>React Native</strong> indicating natural aptitude.</span>
+                                </li>
+                                <li class="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1 flex-shrink-0"></div>
+                                    <span>Frequently <strong>engages with</strong> topics, tests, or activities linked to this career.</span>
+                                </li>
+                            </ul>
+                        </div>
+                     </div>
+
+                     <div class="flex justify-end gap-2 mt-4">
+                         <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-500"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                         <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-500"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                     </div>
+                </div>
+
+                <!-- Weak Topics -->
+                <div class="lg:col-span-3 bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex flex-col">
+                            <h3 class="font-bold text-gray-900 text-lg">Weak Topics</h3>
+                            <p class="text-xs text-gray-500 mt-1">Areas where the student needs more practice</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button class="flex items-center gap-1 text-xs font-medium bg-gray-50 px-2 py-1 rounded border border-gray-100 text-gray-600 hover:bg-gray-100">
+                                Sort <i data-lucide="arrow-up-down" class="w-3 h-3"></i>
+                            </button>
+                            <button class="text-gray-400 hover:text-gray-600"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-xs text-gray-400 uppercase border-b border-gray-50">
+                                    <th class="font-medium py-3 pl-2">Topics</th>
+                                    <th class="font-medium py-3">Subject</th>
+                                    <th class="font-medium py-3 text-right pr-2">Accuracy</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <!-- Row 1 -->
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Graphs</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">DBMS</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">25.5%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▼ 5.3%</span>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Dynamic Programming</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">DaFSuc</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">32.23%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-green-500 bg-green-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▲ 12.1%</span>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Paging</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">OS</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">38.9%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▼ 5.3%</span>
+                                    </td>
+                                </tr>
+                                 <!-- Row 4 -->
+                                 <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Bit Manipulation</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">OS</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">45.3%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▼ 5.3%</span>
+                                    </td>
+                                </tr>
+                                <!-- Row 5 -->
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Normalization</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">OOP with C++</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">48.4%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-green-500 bg-green-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▲ 12.1%</span>
+                                    </td>
+                                </tr>
+                                <!-- Row 6 -->
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="py-4 pl-2 flex items-center gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                                        <span class="font-medium text-gray-900">Dynamic Programming</span>
+                                    </td>
+                                    <td class="py-4 text-gray-600">DaFSuc</td>
+                                    <td class="py-4 text-right pr-2">
+                                        <span class="font-bold text-gray-900">52.26%</span>
+                                        <span class="ml-2 text-[10px] font-medium text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full inline-block w-12 text-center">▼ 5.3%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Initialize Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

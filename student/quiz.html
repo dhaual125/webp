@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osmium | C++ Constructor Quiz</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB; /* Precise light gray bg */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Smooth transition for the progress bar width */
+        .progress-fill {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Subtle fade for question changes */
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Custom Radio Styles */
+        .custom-radio-selected {
+            border-color: #EA580C; /* Osmium Orange */
+            background-color: white;
+        }
+        .custom-radio-selected .inner-circle {
+            transform: scale(1);
+        }
+        .inner-circle {
+            transform: scale(0);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        osmium: {
+                            DEFAULT: '#EA580C', /* The exact orange hue */
+                            50:  '#FFF7ED',
+                            100: '#FFEDD5',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        },
+                        neutral: {
+                            900: '#111827',
+                            800: '#1F2937',
+                            400: '#9CA3AF',
+                            100: '#F3F4F6',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)', /* Ultra minimal shadow */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col text-gray-900">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between">
+            
+            <!-- Brand Section -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Logo Image -->
+                    <img 
+                        src="https://osmium.co.in/cdnLogo" 
+                        alt="Osmium Logo" 
+                        class="h-8 w-auto object-contain"
+                        onerror="this.onerror=null; this.src='https://via.placeholder.com/32/EA580C/FFFFFF?text=O'; this.style.borderRadius='4px';"
+                    >
+                    <span class="font-semibold text-xl tracking-tight text-gray-900">Osmium</span>
+                </div>
+                
+                <div class="h-5 w-px bg-gray-300 hidden sm:block"></div>
+                
+                <span class="text-gray-600 font-medium text-sm sm:text-base hidden sm:block">C++ Constructor Quiz</span>
+            </div>
+
+            <!-- Right Action -->
+            <button onclick="window.location.href='course.html'" class="flex items-center gap-2 px-4 py-2 rounded-md bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 text-sm font-medium transition-all duration-200">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Back to Course</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow p-4 sm:p-6 lg:p-8 flex justify-center items-start pt-8 sm:pt-12">
+        
+        <!-- White Card -->
+        <div class="bg-white w-full max-w-[1100px] rounded-xl shadow-card border border-gray-200 overflow-hidden flex flex-col min-h-[600px]">
+            
+            <!-- Header: Timer & Progress -->
+            <div class="px-8 py-8 sm:px-10 border-b border-gray-100">
+                <div class="flex flex-col md:flex-row md:items-center gap-6 md:gap-12">
+                    
+                    <!-- Timer -->
+                    <div class="flex items-start gap-3 min-w-[150px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#9ca3af" viewBox="0 0 256 256" class="w-5 h-5 mt-0.5">
+                            <path d="M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.08,16.08,0,0,0-6.35-12.76L141.27,128l52.38-39.6A16.05,16.05,0,0,0,200,75.64ZM178.23,176H77.33L128,138ZM72,216V192H184v24ZM184,75.64,128,118,72,76V40H184Z"></path>
+                        </svg>
+                        <div class="flex flex-col leading-none">
+                            <span id="timer-display" class="text-lg font-semibold text-gray-900 tabular-nums tracking-wide">00:45:48</span>
+                            <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mt-1.5">Time passed</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="flex-grow flex items-center gap-4 w-full">
+                        <div class="relative h-2 w-full bg-gray-100 rounded-full">
+                            <div id="progress-bar" class="absolute left-0 top-0 h-full bg-[#ECAE2C] progress-fill rounded-full" style="width: 10%;"></div>
+                        </div>
+                        <span id="progress-text" class="text-sm font-medium text-gray-500 whitespace-nowrap w-[100px] text-right">1/10 Answered</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div id="question-view" class="flex-grow px-8 py-8 sm:px-12 sm:py-10 flex flex-col justify-center">
+                
+                <!-- Question -->
+                <h2 id="question-text" class="text-2xl sm:text-[28px] font-medium text-gray-900 leading-snug mb-10 fade-enter-active">
+                    <!-- JS Injected -->
+                </h2>
+
+                <!-- Options Grid -->
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10 fade-enter-active">
+                    <!-- JS Injected -->
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="flex items-center gap-4 mt-auto pt-4">
+                    <button onclick="handleNext()" class="bg-[#111827] hover:bg-black text-white px-10 py-3.5 rounded-lg font-medium text-sm transition-transform active:scale-95 shadow-lg shadow-gray-200/50">
+                        Next
+                    </button>
+                    
+                    <button onclick="handleSkip()" class="bg-[#F3F4F6] hover:bg-gray-200 text-gray-700 px-10 py-3.5 rounded-lg font-medium text-sm transition-colors">
+                        Skip
+                    </button>
+                </div>
+            </div>
+
+
+
+        </div>
+    </main>
+
+    <script>
+        // --- Data ---
+        const questions = [
+            {
+                id: 1,
+                text: "Which statement about constructors in inheritance is true?",
+                options: [
+                    "Parent class constructor is never called.",
+                    "Only the child constructor executes.",
+                    "Parent class constructor executes before the child constructor.",
+                    "super keyword is mandatory in C++."
+                ],
+                correct: 2
+            },
+            {
+                id: 2,
+                text: "What happens if a constructor is defined as private?",
+                options: [
+                    "The class cannot be instantiated from outside.",
+                    "It allows inheritance but not instantiation.",
+                    "The compiler throws a syntax error immediately.",
+                    "It can only be accessed by friend functions."
+                ],
+                correct: 0
+            },
+            {
+                id: 3,
+                text: "Which constructor is called when an object is passed by value?",
+                options: [
+                    "Default Constructor",
+                    "Copy Constructor",
+                    "Parameterized Constructor",
+                    "Move Constructor"
+                ],
+                correct: 1
+            },
+            {
+                id: 4,
+                text: "Can a constructor be virtual in C++?",
+                options: [
+                    "Yes, for polymorphic behavior.",
+                    "No, because the VTable is not initialized yet.",
+                    "Yes, but only in abstract classes.",
+                    "No, unless it is a pure virtual constructor."
+                ],
+                correct: 1
+            },
+            {
+                id: 5,
+                text: "What is the role of an initializer list?",
+                options: [
+                    "To initialize static members.",
+                    "To call the destructor explicitly.",
+                    "To initialize const or reference members.",
+                    "To allocate memory on the heap."
+                ],
+                correct: 2
+            },
+             { id: 6, text: "When is the destructor called?", options: ["When object goes out of scope", "Before main()", "Manually only", "Never"], correct: 0},
+            { id: 7, text: "What is a deep copy?", options: ["Copying pointers only", "Copying data pointed to", "Using memcpy", "Default assignment"], correct: 1},
+            { id: 8, text: "Can we overload constructors?", options: ["No", "Yes", "Only default", "Only copy"], correct: 1},
+            { id: 9, text: "What is a converting constructor?", options: ["Takes one argument", "Takes zero arguments", "Converts int to float", "Is static"], correct: 0},
+            { id: 10, text: "Which keyword prevents implicit conversion?", options: ["static", "explicit", "const", "virtual"], correct: 1}
+        ];
+
+        // --- State ---
+        let currentQuestionIndex = 0;
+        let answers = new Array(questions.length).fill(null);
+        let timerInterval;
+        let secondsElapsed = 45 * 60 + 48; // Starting at 45:48 as per screenshot requirement
+
+        // --- Elements ---
+        const dom = {
+            questionView: document.getElementById('question-view'),
+            questionText: document.getElementById('question-text'),
+            optionsGrid: document.getElementById('options-grid'),
+            progressBar: document.getElementById('progress-bar'),
+            progressText: document.getElementById('progress-text'),
+            timerDisplay: document.getElementById('timer-display')
+        };
+
+        // --- Logic ---
+        function init() {
+            lucide.createIcons();
+            startTimer();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const h = Math.floor(secondsElapsed / 3600);
+                const m = Math.floor((secondsElapsed % 3600) / 60);
+                const s = secondsElapsed % 60;
+                dom.timerDisplay.textContent = 
+                    `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Animation Class Reset
+            dom.questionText.classList.remove('fade-enter-active');
+            dom.questionText.classList.add('fade-enter');
+            dom.optionsGrid.classList.remove('fade-enter-active');
+            dom.optionsGrid.classList.add('fade-enter');
+            
+            setTimeout(() => {
+                dom.questionText.textContent = `${q.id}. ${q.text}`;
+                renderOptions(q);
+                
+                dom.questionText.classList.remove('fade-enter');
+                dom.questionText.classList.add('fade-enter-active');
+                dom.optionsGrid.classList.remove('fade-enter');
+                dom.optionsGrid.classList.add('fade-enter-active');
+            }, 50);
+
+            updateProgress();
+        }
+
+        function renderOptions(q) {
+            dom.optionsGrid.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const isSelected = answers[currentQuestionIndex] === idx;
+                
+                const el = document.createElement('div');
+                
+                // Dynamic Classes
+                const baseClasses = "relative p-5 rounded-xl border cursor-pointer transition-all duration-200 flex items-center gap-4 group select-none";
+                const selectedClasses = isSelected 
+                    ? "border-[#F3E0B9] shadow-sm" 
+                    : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50";
+                
+                if (isSelected) {
+                    el.style.backgroundColor = 'rgba(255, 252, 245, 0.6)';
+                }
+                
+                el.className = `${baseClasses} ${selectedClasses}`;
+                el.onclick = () => selectAnswer(idx);
+
+                // Radio Icon HTML
+                const radioHtml = isSelected 
+                    ? `<div class="w-5 h-5 rounded-full border-2 border-[#9E7724] bg-white flex items-center justify-center"><div class="w-3 h-3 rounded-full bg-[#9E7724]"></div></div>`
+                    : `<div class="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 bg-white"></div>`;
+
+                el.innerHTML = `
+                    <div class="flex-shrink-0">${radioHtml}</div>
+                    <span class="text-[17px] text-gray-700 font-normal leading-snug ${isSelected ? 'text-gray-900 font-medium' : ''}">${opt}</span>
+                `;
+                
+                dom.optionsGrid.appendChild(el);
+            });
+        }
+
+        function selectAnswer(idx) {
+            answers[currentQuestionIndex] = idx;
+            renderOptions(questions[currentQuestionIndex]);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = answers.filter(a => a !== null).length;
+            const total = questions.length;
+            const percent = ((currentQuestionIndex + 1) / total) * 100; // Visual bar based on location
+            
+            dom.progressBar.style.width = `${percent}%`;
+            dom.progressText.textContent = `${answeredCount}/${total} Answered`;
+        }
+
+        function handleNext() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finish();
+            }
+        }
+
+        function handleSkip() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            clearInterval(timerInterval);
+            // Quiz completed - ready for future page redirect
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
